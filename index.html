@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tweet Generator ✨</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    /* 🌌 Background belakang hitam-biru tua-ungu */
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #000000, #0a0f3c, #3a0ca3);
+      background-size: 400% 400%;
+      animation: gradientBG 12s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 30px;
+      width: 500px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      color: white;
+      text-align: center;
+      animation: fadeIn 1s ease;
+      position: relative;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.9);}
+      to { opacity: 1; transform: scale(1);}
+    }
+
+    h2 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      font-weight: 700;
+      background: linear-gradient(90deg,#3a0ca3,#0a0f3c,#000000);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    label {
+      font-weight: 600;
+      display: block;
+      margin-top: 12px;
+      text-align: left;
+      font-size: 16px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      outline: none;
+      background: rgba(255,255,255,0.12);
+      color: white;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      background: rgba(255,255,255,0.25);
+      box-shadow: 0 0 10px rgba(255,255,255,0.5);
+    }
+
+    textarea { resize: none; height: 100px; }
+
+    /* 🎨 Custom tombol file + tombol lainnya sama */
+    input[type="file"],
+    input[type="file"]::file-selector-button,
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      background: linear-gradient(135deg,#000000,#0a0f3c,#3a0ca3);
+      color: white;
+      transition: 0.3s;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    }
+
+    input[type="file"] {
+      width: 100%;
+    }
+
+    input[type="file"]::file-selector-button {
+      margin-right: 10px;
+    }
+
+    button:hover,
+    input[type="file"]::file-selector-button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 12px rgba(0,0,0,0.8);
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px;
+      font-size: 16px;
+    }
+
+    #result {
+      margin-top: 25px;
+      background: white;
+      color: black;
+      border-radius: 14px;
+      padding: 20px;
+      text-align: left;
+      display: none;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .tweet-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .tweet-header img {
+      width: 55px;
+      height: 55px;
+      border-radius: 50%;
+      margin-right: 12px;
+    }
+
+    .tweet-name { font-weight: bold; font-size: 18px; }
+    .tweet-username { color: #666; font-size: 14px; }
+    .tweet-content { margin: 12px 0; font-size: 16px; line-height: 1.4; }
+    .tweet-media img { width: 100%; border-radius: 12px; margin-top: 10px; }
+    .tweet-stats { color: #555; font-size: 15px; font-weight: bold; }
+
+    /* 🔄 Loading Overlay */
+    #loadingOverlay {
+      position: fixed;
+      top:0; left:0;
+      width:100%; height:100%;
+      background: rgba(0,0,0,0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 999;
+      color: white;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .spinner {
+      border: 6px solid rgba(255,255,255,0.3);
+      border-top: 6px solid #3a0ca3;
+      border-radius: 50%;
+      width: 60px; height: 60px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 15px;
+    }
+
+    @keyframes spin { 0% { transform: rotate(0);} 100% { transform: rotate(360deg);} }
+
+    /* ⚡ Footer teks */
+    .footer {
+      margin-top: 25px;
+      font-size: 14px;
+      font-weight: bold;
+      background: linear-gradient(90deg,#ffffff,#b3b3ff,#ff4d6d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-align: center;
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from { text-shadow: 0 0 5px rgba(255,255,255,0.6); }
+      to { text-shadow: 0 0 15px rgba(255,255,255,1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>✨ Tweet Generator ✨</h2>
+
+    <label>Foto Profil</label>
+    <input type="file" id="profilePicFile" accept="image/*">
+
+    <label>Nama tampilan</label>
+    <input type="text" id="displayName" placeholder="Contoh: Robotika terbaik">
+
+    <label>Username</label>
+    <input type="text" id="username" placeholder="tanpa @">
+
+    <label>Isi tweet</label>
+    <textarea id="tweetContent" placeholder="Tulis tweetmu..."></textarea>
+
+    <label>Foto Tweet (opsional)</label>
+    <input type="file" id="tweetMediaFile" accept="image/*">
+
+    <label>Retweets</label>
+    <input type="number" id="retweets" value="1000">
+
+    <label>Likes</label>
+    <input type="number" id="likes" value="5000">
+
+    <div class="buttons">
+      <button onclick="generateTweet()">Generate</button>
+      <button onclick="resetForm()">Reset</button>
+      <button onclick="downloadTweet()">Download</button>
+    </div>
+
+    <div id="result"></div>
+
+    <!-- ⚡ Footer -->
+    <div class="footer">
+      Tweet Generator ini Dibuat Oleh RyooXs
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div id="loadingOverlay">
+    <div class="spinner"></div>
+    <div id="loadingText">Mengunduh tweet...</div>
+  </div>
+
+  <script>
+    let profilePicData = "";
+    let tweetMediaData = "";
+
+    function showLoading(text) {
+      document.getElementById("loadingText").innerText = text;
+      document.getElementById("loadingOverlay").style.display = "flex";
+    }
+
+    function hideLoading() {
+      document.getElementById("loadingOverlay").style.display = "none";
+    }
+
+    document.getElementById("profilePicFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (file) {
+        showLoading("Sabar, Foto Anda Sedang Ditambahkan...");
+        const reader = new FileReader();
+        reader.onload = evt => {
+          profilePicData = evt.target.result;
+          hideLoading();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    document.getElementById("tweetMediaFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (file) {
+        showLoading("Sabar, Foto Anda Sedang Ditambahkan...");
+        const reader = new FileReader();
+        reader.onload = evt => {
+          tweetMediaData = evt.target.result;
+          hideLoading();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    function generateTweet() {
+      const profilePic = profilePicData || "https://abs.twimg.com/sticky/default_profile_images/default_profile_400x400.png";
+      const displayName = document.getElementById("displayName").value || "Anonymous";
+      const username = document.getElementById("username").value || "unknown";
+      const tweetContent = document.getElementById("tweetContent").value || "Tidak ada tweet";
+      const retweets = document.getElementById("retweets").value || 0;
+      const likes = document.getElementById("likes").value || 0;
+
+      const result = document.getElementById("result");
+      result.style.display = "block";
+      result.innerHTML = `
+        <div class="tweet-header">
+          <img src="${profilePic}">
+          <div>
+            <div class="tweet-name">${displayName}</div>
+            <div class="tweet-username">@${username}</div>
+          </div>
+        </div>
+        <div class="tweet-content">${tweetContent}</div>
+        ${tweetMediaData ? `<div class="tweet-media"><img src="${tweetMediaData}"></div>` : ""}
+        <div class="tweet-stats">🔁 ${retweets} &nbsp;&nbsp; ❤️ ${likes}</div>
+      `;
+    }
+
+    function resetForm() {
+      document.querySelectorAll("input,textarea").forEach(el => el.value = "");
+      document.getElementById("retweets").value = 1000;
+      document.getElementById("likes").value = 5000;
+      document.getElementById("result").style.display = "none";
+      profilePicData = ""; tweetMediaData = "";
+    }
+
+    function downloadTweet() {
+      const result = document.getElementById("result");
+      if (result.style.display === "none") { alert("Buat tweet dulu!"); return; }
+
+      showLoading("Mengunduh tweet...");
+
+      setTimeout(() => {
+        html2canvas(result).then(canvas => {
+          canvas.toBlob(blob => {
+            const link = document.createElement("a");
+            link.download = "tweet.png";
+            link.href = URL.createObjectURL(blob);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(link.href);
+
+            hideLoading();
+          });
+        });
+      }, 800);
+    }
+  </script>
+</body>
+</html>
